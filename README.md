@@ -1,8 +1,8 @@
 # LootGlance
 
-LootGlance is a planned lightweight addon for World of Warcraft: Forever. Its proposed scope is to show confirmed Need, Greed and Pass decisions alongside the native Group Loot buttons, with a cursor tooltip listing the characters in each category.
+LootGlance adds Need and Greed counters and hover rosters to the standard Group Loot buttons in World of Warcraft: Forever. The first installable alpha, `0.1.0-alpha.1`, is available as a development ZIP.
 
-The project is in specification and compatibility research. An installable addon is pending. See the [Forever feasibility report](docs/FOREVER_FEASIBILITY.md) for what the client source establishes and what needs evidence from the game.
+Extract the `LootGlance` folder into the Forever client's `Interface/AddOns/`, enable it in the AddOns list, and use Group Loot normally. The compatibility probe is separate and is not required. The alpha leaves the native UI untouched when it cannot read or match a live history drop. It suppresses ambiguous duplicate items and only shows Pass if the snapshot explicitly distinguishes a manual pass. See the [Forever feasibility report](docs/FOREVER_FEASIBILITY.md#installable-alpha) for the limits of this build.
 
 - [Contributing and Codex Cloud setup](CONTRIBUTING.md)
 - [Architecture and decisions](docs/ARCHITECTURE.md)

@@ -1,0 +1,8 @@
+## Interface: 16001
+## Title: LootGlance
+## Notes: Group Loot decision counters for World of Warcraft: Forever
+## Version: 0.1.0-alpha.1
+
+Rolls.lua
+View.lua
+Forever.lua

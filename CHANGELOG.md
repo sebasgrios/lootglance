@@ -5,3 +5,4 @@
 - Initialize the repository, development checks and artifact packaging.
 - Propose native Group Loot counters and cursor tooltips in OpenSpec.
 - Record Forever client source findings and the evidence required before gameplay implementation.
+- Add the first installable Forever alpha with native Need and Greed counters and hover rosters. Pass is gated on an explicit manual-pass field.

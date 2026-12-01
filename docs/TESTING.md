@@ -9,7 +9,7 @@ npm ci --cache /tmp/lootglance-npm
 OPENSPEC_TELEMETRY=0 npm run check
 ```
 
-The check validates all OpenSpec changes in strict mode and runs the Python packaging fixtures. It also runs the synthetic Lua tests for the [Forever compatibility probe](../tools/forever-probe/README.md). Once product runtime source exists, it builds a temporary archive, parses Lua using `luac5.1`, and runs each `tests/test_*.lua` with `lua5.1`. The current checkout has no addon manifest or Lua runtime. Its packaging tests create and verify a synthetic addon in a temporary directory, and runtime checks explicitly report a skip.
+The check validates all OpenSpec changes in strict mode and runs the Python packaging fixtures. It also runs the synthetic Lua tests for the [Forever compatibility probe](../tools/forever-probe/README.md). For the product, it builds a temporary archive, parses Lua using `luac5.1`, and runs each `tests/test_*.lua` with `lua5.1`. The Python packaging tests use a synthetic addon. The Lua tests cover decision deduplication, ambiguous drops, tooltip refresh and roll cleanup using simulated Forever APIs.
 
 On a Debian 13 (trixie) Codex Cloud machine without system package installation, download the Debian package through the signed APT index and extract it under a writable directory. Run this from the checkout before the check if Lua 5.1 is missing:
 
@@ -38,12 +38,12 @@ GitHub Actions runs the shared check on PRs and pushes to `main`. On PRs that to
 
 - Pure Lua: multiple concurrent rolls, two copies of the same item, identical names with different GUIDs, duplicate updates, updated snapshots, missing data, explicit Pass vs NoRoll and cancellation/cleanup.
 - Mocked adapter and UI: data arriving before or after a frame bind, unsupported APIs, unreadable metadata, minimal updates while hovering, frame reuse and correct ownership of tooltip cleanup.
-- Real Forever client: capture the [feasibility evidence](FOREVER_FEASIBILITY.md#client-evidence-needed-before-implementation) first. Then test counters and tooltip with real group decisions, pending and timed-out players, positive and missing surname/class data, simultaneous identical items, cancel/hide/reload, two client locales and two UI scales. Verify native mouse tooltips and disabled reasons, click/confirmation, no duplicate labels, no protected-action block and no addon-attributed taint. Record build and interface ID, exact artifact or commit, locale, scale, participants' roles and scenario-level results.
+- Real Forever client: capture the [feasibility evidence](FOREVER_FEASIBILITY.md#client-evidence-for-stable-acceptance). Then test counters and tooltip with real group decisions, pending and timed-out players, positive and missing surname/class data, simultaneous identical items, cancel/hide/reload, two client locales and two UI scales. Verify native mouse tooltips and disabled reasons, click/confirmation, no duplicate labels, no protected-action block and no addon-attributed taint. Record build and interface ID, exact artifact or commit, locale, scale, participants' roles and scenario-level results.
 
 **Real-client status: not run.** Offline simulation, source inspection and screenshots alone cannot validate live event timing, protected actions or class metadata coverage.
 
 ## Packaging and releases
 
-When an approved runtime exists, build an installable archive with `python3 scripts/package_addon.py`. The ZIP uses one top-level `LootGlance/` directory and includes its TOC, the declared Lua files and the MIT license. It uses the manifest's SemVer without rewriting source. To smoke-test it, run `unzip -t dist/LootGlance-v*.zip` with a single built candidate in the directory. Copy its top-level folder into the confirmed Forever client's `Interface/AddOns/` only for actual client validation.
+Build an installable archive with `python3 scripts/package_addon.py`. The ZIP uses one top-level `LootGlance/` directory and includes its TOC, the declared Lua files and the MIT license. It uses the manifest's SemVer without rewriting source. To smoke-test it, run `unzip -t dist/LootGlance-v*.zip` with a single built candidate in the directory. Copy its top-level folder into the confirmed Forever client's `Interface/AddOns/` only for actual client validation.
 
 The owner may dispatch **CI** on the canonical `main` to build and upload a release candidate. Without an installable runtime the dispatch cannot produce a product ZIP. A successful artifact upload neither creates a Git tag nor publishes a GitHub Release. After the owner approves release evidence, use the same validated commit, expect tag `v<version>` to match the TOC, update the changelog and publish the verified ZIP through GitHub Releases. No workflow deploys or publishes automatically.

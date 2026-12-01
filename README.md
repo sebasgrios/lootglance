@@ -1,6 +1,8 @@
 # LootGlance
 
-![LootGlance in WoW Forever. The Greed button shows three votes, and its native tooltip lists the three players with class icons and colors.](docs/images/lootglance-cover.png)
+<p align="center">
+  <img src="docs/images/lootglance-cover.png" alt="LootGlance in WoW Forever. The Greed button shows three votes, and its native tooltip lists the three players with class icons and colors.">
+</p>
 
 **See who rolled for group loot in World of Warcraft: Forever.** LootGlance puts the count on the game's existing roll buttons and the names inside their tooltips.
 

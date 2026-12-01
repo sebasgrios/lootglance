@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Adopt the PolyForm Noncommercial License 1.0.0 with required author attribution.
+
 ## 1.0.0
 
 - Show live Need and Greed counts on the native Group Loot buttons in World of Warcraft: Forever.

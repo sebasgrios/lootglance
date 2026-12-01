@@ -1,9 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+probe=tools/forever-probe
+if [[ -d "$probe" ]]; then
+  luac5.1 -p "$probe/LootGlanceProbe/Probe.lua" "$probe/tests/test_probe.lua"
+  lua5.1 "$probe/tests/test_probe.lua"
+fi
+
 addon=addon/LootGlance
 if [[ ! -e "$addon" && ! -L "$addon" ]]; then
-  echo "Lua and product packaging checks skipped: the addon has no runtime yet."
+  echo "Product Lua and packaging checks skipped: the addon has no runtime yet."
   exit 0
 fi
 

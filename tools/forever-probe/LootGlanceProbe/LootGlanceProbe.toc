@@ -1,0 +1,6 @@
+## Interface: 16001
+## Title: LootGlance Compatibility Probe
+## Notes: Records an opt-in Group Loot compatibility trace
+## SavedVariables: LootGlanceProbeTrace
+
+Probe.lua

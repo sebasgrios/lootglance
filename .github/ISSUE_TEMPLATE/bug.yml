@@ -1,0 +1,18 @@
+name: Bug report
+description: Report a reproducible LootGlance problem in World of Warcraft Forever.
+title: '[Bug] '
+body:
+  - type: input
+    id: versions
+    attributes:
+      label: Versions and locale
+      description: Include the LootGlance version, Forever version and build, interface ID, locale and UI scale.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps and behavior
+      description: Describe the reproduction, expected behavior and observed result.
+    validations:
+      required: true

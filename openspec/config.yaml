@@ -1,0 +1,15 @@
+schema: spec-driven
+context: |
+  LootGlance targets World of Warcraft: Forever only and uses Lua 5.1 syntax.
+  Keep game calls at the boundary, use native UI resources and keep state per active roll.
+  Base compatibility claims on pinned Forever sources or actual Forever client evidence.
+  Record source, offline and real-client results independently. See AGENTS.md.
+rules:
+  proposal:
+    - Describe user impact, scope and prerequisites.
+  design:
+    - Record the verified client data source, identity and failure behavior.
+  specs:
+    - Use SHALL requirements and observable WHEN/THEN scenarios.
+  tasks:
+    - Include offline verification, Forever client acceptance and documentation sync.

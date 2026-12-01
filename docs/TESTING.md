@@ -44,6 +44,6 @@ GitHub Actions runs the shared check on PRs and pushes to `main`. On PRs that to
 
 ## Packaging and releases
 
-Build an installable archive with `python3 scripts/package_addon.py`. The ZIP uses one top-level `LootGlance/` directory and includes its TOC, the declared Lua files and the MIT license. It uses the manifest's SemVer without rewriting source. To smoke-test it, run `unzip -t dist/LootGlance-v*.zip` with a single built candidate in the directory. Copy its top-level folder into the confirmed Forever client's `Interface/AddOns/` only for actual client validation.
+Build an installable archive with `python3 scripts/package_addon.py`. The ZIP uses one top-level `LootGlance/` directory and includes its TOC, the declared Lua files and the project license with its required attribution notice. It uses the manifest's SemVer without rewriting source. To smoke-test it, run `unzip -t dist/LootGlance-v*.zip` with a single built candidate in the directory. Copy its top-level folder into the confirmed Forever client's `Interface/AddOns/` only for actual client validation.
 
 The owner may dispatch **CI** on the canonical `main` to build and upload a release candidate. Without an installable runtime the dispatch cannot produce a product ZIP. A successful artifact upload neither creates a Git tag nor publishes a GitHub Release. After the owner approves release evidence, use the same validated commit, expect tag `v<version>` to match the TOC, update the changelog and publish the verified ZIP through GitHub Releases. No workflow deploys or publishes automatically.

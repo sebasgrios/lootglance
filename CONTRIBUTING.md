@@ -1,5 +1,9 @@
 # Contributing to LootGlance
 
+## Contributing and licensing
+
+Anyone may report bugs, suggest improvements or submit a pull request. By submitting a contribution for inclusion, you agree to make it available under the [project license](LICENSE) and confirm that you have the right to contribute it. Preserve the required project attribution in redistributed copies, including modified versions.
+
 ## Codex Cloud
 
 Open the existing repository checkout and start each change from the current `main`, preserving local work. Required tools are Node 24, npm and Python 3.11 or newer. Install the lockfile with `npm ci`. If the Cloud npm cache is read-only, use `npm ci --cache /tmp/lootglance-npm`. Run `npm run check` from the repository root. Once runtime files exist, the check also uses `luac5.1` and `lua5.1`. See [testing](docs/TESTING.md) for the commands, package and client validation.

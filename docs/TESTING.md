@@ -9,9 +9,9 @@ npm ci --cache /tmp/lootglance-npm
 OPENSPEC_TELEMETRY=0 npm run check
 ```
 
-The check validates all OpenSpec changes in strict mode and runs the Python packaging fixtures. Once runtime source exists, it builds a temporary archive, parses Lua using `luac5.1`, and runs each `tests/test_*.lua` with `lua5.1`. The current checkout has no addon manifest or Lua runtime. Its packaging tests create and verify a synthetic addon in a temporary directory, and runtime checks explicitly report a skip.
+The check validates all OpenSpec changes in strict mode and runs the Python packaging fixtures. It also runs the synthetic Lua tests for the [Forever compatibility probe](../tools/forever-probe/README.md). Once product runtime source exists, it builds a temporary archive, parses Lua using `luac5.1`, and runs each `tests/test_*.lua` with `lua5.1`. The current checkout has no addon manifest or Lua runtime. Its packaging tests create and verify a synthetic addon in a temporary directory, and runtime checks explicitly report a skip.
 
-On a Debian 13 (trixie) Codex Cloud machine without system package installation, download the Debian package through the signed APT index and extract it under a writable directory. Run this from the checkout when Lua is needed:
+On a Debian 13 (trixie) Codex Cloud machine without system package installation, download the Debian package through the signed APT index and extract it under a writable directory. Run this from the checkout before the check if Lua 5.1 is missing:
 
 ```bash
 lua_tools=$(mktemp -d /tmp/lootglance-lua.XXXXXX)

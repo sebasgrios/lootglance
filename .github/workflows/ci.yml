@@ -38,7 +38,7 @@ jobs:
         if: github.event_name == 'pull_request'
         run: python3 scripts/check-pr-scope.py "$GITHUB_EVENT_PATH"
       - name: Install Lua when runtime checks are applicable
-        if: hashFiles('addon/LootGlance/LootGlance.toc') != ''
+        if: hashFiles('addon/LootGlance/LootGlance.toc', 'tools/forever-probe/LootGlanceProbe/Probe.lua') != ''
         run: |
           sudo apt-get update
           sudo apt-get install -y lua5.1

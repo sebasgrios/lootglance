@@ -1,6 +1,6 @@
 ## 1. Compatibility evidence
 
-- [ ] Obtain Product Owner approval of this proposal before functional implementation.
+- [x] Obtain Product Owner approval of this proposal before functional implementation ([PR #1](https://github.com/sebasgrios/lootglance/pull/1)).
 - [ ] Record the target Forever build, interface ID, runtime discriminator and native frame buttons.
 - [ ] Capture pre-resolution decision updates for Need, Greed, explicit Pass and pending/timeout.
 - [ ] Demonstrate exact history-to-frame correlation, including concurrent identical drops and frame reuse.

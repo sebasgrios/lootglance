@@ -2,62 +2,66 @@ local _, addon = ...
 local View = { frames = {} }
 addon.View = View
 local choices = { need = "Need", greed = "Greed", pass = "Pass" }
-local tooltip, hovered
+local hovered, rosterLine, observedTooltip
+
+local function clearRoster()
+  if rosterLine then
+    rosterLine:SetText("")
+    rosterLine:Hide()
+  end
+end
 
 local function closeTooltip()
-  hovered = nil
-  if tooltip then tooltip:Hide() end
+  if hovered and GameTooltip and GameTooltip:IsOwned(hovered.button) then
+    clearRoster()
+  end
+  hovered, rosterLine = nil, nil
 end
 
 local function refreshTooltip()
   if not hovered then return end
-  local view, category, button = hovered.view, hovered.category, hovered.button
-  local group = view.groups and view.groups[category]
-  if not group or #group == 0 then
-    if tooltip then tooltip:Hide() end
+  local native = GameTooltip
+  if not native or not native:IsShown() or not native:IsOwned(hovered.button) then
+    rosterLine = nil
     return
   end
-  if not tooltip then
-    tooltip = CreateFrame("GameTooltip", "LootGlanceRollTooltip", UIParent, "GameTooltipTemplate")
-    tooltip:SetClampedToScreen(true)
-  end
-  local native = GameTooltip and GameTooltip:IsShown() and GameTooltip:IsOwned(button) and GameTooltip
-  if native then
-    tooltip:SetOwner(button, "ANCHOR_NONE")
-    tooltip:ClearAllPoints()
-    tooltip:SetPoint("TOPLEFT", native, "BOTTOMLEFT", 0, -4)
-  else
-    tooltip:SetOwner(button, "ANCHOR_CURSOR_RIGHT")
-    tooltip:SetAnchorType("ANCHOR_CURSOR_RIGHT", 8, -28)
-  end
-  tooltip:ClearLines()
-  -- This tooltip contains a roster, so the first row uses the body font too.
-  local firstLine = tooltip.TextLeft1 or LootGlanceRollTooltipTextLeft1
-  if firstLine and GameTooltipText then firstLine:SetFontObject(GameTooltipText) end
-  for _, player in ipairs(group) do
+  local group = hovered.view.groups and hovered.view.groups[hovered.category]
+  local names = {}
+  for _, player in ipairs(group or {}) do
     local name = player.name and player.name:gsub("|", "||")
     if name and name ~= "" then
+      local color = player.class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[player.class]
+      if color and color.WrapTextInColorCode then name = color:WrapTextInColorCode(name) end
       local atlas = player.class and player.class:match("^[A-Z]+$") and ("classicon-" .. player.class:lower())
       if atlas and C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(atlas) then
         name = "|A:" .. atlas .. ":12:12|a " .. name
       end
-      local color = player.class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[player.class]
-      tooltip:AddLine(name, color and color.r or 1, color and color.g or 1, color and color.b or 1)
+      table.insert(names, name)
     end
   end
-  if tooltip:NumLines() == 0 then
-    tooltip:Hide()
+  if #names == 0 then
+    if rosterLine then
+      clearRoster()
+      native:Show()
+    end
     return
   end
-  tooltip:Show()
-  if native then
-    local bottom = native:GetBottom()
-    local required = (tooltip:GetHeight() + 4) * tooltip:GetEffectiveScale()
-    if bottom and bottom * native:GetEffectiveScale() < required then
-      tooltip:ClearAllPoints()
-      tooltip:SetPoint("BOTTOMLEFT", native, "TOPLEFT", 0, 4)
-    end
+
+  if observedTooltip ~= native then
+    native:HookScript("OnTooltipCleared", function() rosterLine = nil end)
+    observedTooltip = native
   end
+
+  -- Update a single multiline entry without clearing or duplicating native text.
+  local text = table.concat(names, "\n")
+  if rosterLine then
+    rosterLine:SetText(text)
+    rosterLine:Show()
+  else
+    native:AddLine(text, 1, 1, 1, true)
+    rosterLine = native:GetLeftLine(native:NumLines())
+  end
+  native:Show()
 end
 
 function View.attach(frame)
@@ -85,6 +89,7 @@ function View.attach(frame)
     end)
   end
   frame:HookScript("OnHide", function()
+    if hovered and hovered.view == view then closeTooltip() end
     View.show(view, nil)
   end)
   return view
@@ -102,6 +107,6 @@ function View.show(view, groups)
     end
   end
   if hovered and hovered.view == view then
-    if groups then refreshTooltip() else closeTooltip() end
+    refreshTooltip()
   end
 end

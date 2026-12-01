@@ -6,7 +6,7 @@ The alpha implements the event adapter, roll state and native presentation. Its 
 | --- | --- |
 | Forever adapter | Validate the client capabilities and roll correlation, subscribe to confirmed lifecycle and data events, normalize snapshots, and resolve native name and class resources. |
 | Roll state | Pure Lua model keyed by active roll and player GUID. Replace a snapshot only when authoritative, derive counts and the category roster from the same data, and release a roll's state when its lifecycle ends. |
-| Native presentation | Attach passive labels once per frame, associate them with the current roll, and reuse one native-style cursor tooltip. Refresh only the affected roll or visible tooltip and clear bindings when a native frame is recycled. |
+| Native presentation | Attach passive labels once per frame and associate them with the current roll. Append one roster entry to the native button tooltip, keeping its title and eligibility text. Update only that entry while hovered and clear bindings when the native frame is recycled. |
 
 The TOC loads `Rolls.lua`, `View.lua` and `Forever.lua` in order through a single addon namespace. Use Lua 5.1 syntax and Lua-only runtime files for the first version. Reuse client labels, fonts and class visuals. No saved variables or external runtime dependencies are needed.
 

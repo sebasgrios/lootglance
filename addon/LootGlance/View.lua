@@ -17,10 +17,19 @@ local function refreshTooltip()
     if tooltip then tooltip:Hide() end
     return
   end
-  tooltip = tooltip or CreateFrame("GameTooltip", "LootGlanceRollTooltip", UIParent, "GameTooltipTemplate")
-  tooltip:SetOwner(button, "ANCHOR_CURSOR_RIGHT")
-  -- Keep the native control's tooltip and its disabled reason visible.
-  tooltip:SetAnchorType("ANCHOR_CURSOR_RIGHT", 8, -28)
+  if not tooltip then
+    tooltip = CreateFrame("GameTooltip", "LootGlanceRollTooltip", UIParent, "GameTooltipTemplate")
+    tooltip:SetClampedToScreen(true)
+  end
+  local native = GameTooltip and GameTooltip:IsShown() and GameTooltip:IsOwned(button) and GameTooltip
+  if native then
+    tooltip:SetOwner(button, "ANCHOR_NONE")
+    tooltip:ClearAllPoints()
+    tooltip:SetPoint("TOPLEFT", native, "BOTTOMLEFT", 0, -4)
+  else
+    tooltip:SetOwner(button, "ANCHOR_CURSOR_RIGHT")
+    tooltip:SetAnchorType("ANCHOR_CURSOR_RIGHT", 8, -28)
+  end
   tooltip:ClearLines()
   -- This tooltip contains a roster, so the first row uses the body font too.
   local firstLine = tooltip.TextLeft1 or LootGlanceRollTooltipTextLeft1
@@ -36,7 +45,19 @@ local function refreshTooltip()
       tooltip:AddLine(name, color and color.r or 1, color and color.g or 1, color and color.b or 1)
     end
   end
-  if tooltip:NumLines() > 0 then tooltip:Show() else tooltip:Hide() end
+  if tooltip:NumLines() == 0 then
+    tooltip:Hide()
+    return
+  end
+  tooltip:Show()
+  if native then
+    local bottom = native:GetBottom()
+    local required = (tooltip:GetHeight() + 4) * tooltip:GetEffectiveScale()
+    if bottom and bottom * native:GetEffectiveScale() < required then
+      tooltip:ClearAllPoints()
+      tooltip:SetPoint("BOTTOMLEFT", native, "TOPLEFT", 0, 4)
+    end
+  end
 end
 
 function View.attach(frame)

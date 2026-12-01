@@ -7,3 +7,4 @@
 - Record Forever client source findings and the evidence required before gameplay implementation.
 - Add the first installable Forever alpha with native Need and Greed counters and hover rosters. Pass is gated on an explicit manual-pass field.
 - Use the same native tooltip font for every player name, including the first row.
+- Place the player list just below the roll button's native tooltip, with an above-tooltip fallback near the bottom of the screen.

@@ -9,8 +9,14 @@ local function frame()
   function object:Hide() self.shown = false end
   function object:SetText(text) self.text = text end
   function object:SetAnchorType() end
-  function object:SetOwner() end
-  function object:SetPoint() end
+  function object:SetOwner(owner, anchor) self.owner, self.anchor = owner, anchor end
+  function object:IsOwned(owner) return self.owner == owner end
+  function object:ClearAllPoints() self.point = nil end
+  function object:SetPoint(...) self.point = { ... } end
+  function object:SetClampedToScreen(clamped) self.clamped = clamped end
+  function object:GetBottom() return self.bottom end
+  function object:GetEffectiveScale() return 1 end
+  function object:GetHeight() return #self.lines * 14 end
   function object:ClearLines() self.lines = {} end
   function object:AddLine(line) table.insert(self.lines, line) end
   function object:NumLines() return #self.lines end
@@ -67,6 +73,8 @@ script(nil, "START_LOOT_ROLL", 10, 5000, 100)
 hooks.GroupLootFrame_OpenNewFrame(10)
 
 local buttons = GroupLootFrame1.LootButtonContainer
+GameTooltip = frame()
+GameTooltip.owner, GameTooltip.bottom = buttons.NeedButton, 100
 assert(not buttons.NeedButton.label.shown)
 buttons.NeedButton.handlers.OnEnter()
 script(nil, "LOOT_HISTORY_UPDATE_DROP", 7, 8)
@@ -74,12 +82,21 @@ assert(buttons.NeedButton.label.text == 1 and buttons.NeedButton.label.shown)
 assert(buttons.GreedButton.label.text == 0 and not buttons.PassButton.label.shown)
 assert(LootGlanceRollTooltip.lines[1] == "Player")
 assert(LootGlanceRollTooltip.TextLeft1.font == GameTooltipText)
+assert(LootGlanceRollTooltip.clamped and LootGlanceRollTooltip.anchor == "ANCHOR_NONE")
+local below = LootGlanceRollTooltip.point
+assert(below[1] == "TOPLEFT" and below[2] == GameTooltip and below[3] == "BOTTOMLEFT" and below[5] == -4)
 info.rollInfos[1].playerName = "Player Updated"
 info.rollInfos[2] = { playerGUID = "second", playerName = "Second Player", state = 0 }
+GameTooltip.bottom = 20
 script(nil, "LOOT_HISTORY_UPDATE_DROP", 7, 8)
 assert(LootGlanceRollTooltip.lines[1] == "Player Updated")
 assert(LootGlanceRollTooltip.lines[2] == "Second Player")
 assert(LootGlanceRollTooltip.TextLeft1.font == GameTooltipText)
+local above = LootGlanceRollTooltip.point
+assert(above[1] == "BOTTOMLEFT" and above[2] == GameTooltip and above[3] == "TOPLEFT" and above[5] == 4)
+GameTooltip.owner = buttons.GreedButton
+script(nil, "LOOT_HISTORY_UPDATE_DROP", 7, 8)
+assert(LootGlanceRollTooltip.anchor == "ANCHOR_CURSOR_RIGHT")
 script(nil, "START_LOOT_ROLL", 11, 5000, 101)
 assert(not buttons.NeedButton.label.shown and not LootGlanceRollTooltip.shown)
 info.rollID = 10

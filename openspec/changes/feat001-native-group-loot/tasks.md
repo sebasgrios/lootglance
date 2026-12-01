@@ -14,6 +14,6 @@
 
 ## 3. Acceptance
 
-- [ ] Run strict OpenSpec validation, offline checks and installable ZIP verification.
+- [x] Run strict OpenSpec validation, offline checks and installable ZIP verification for the alpha.
 - [ ] Complete the Forever client matrix and record the exact build, tester, locale, scale and outcome.
 - [ ] Synchronize documentation and canonical specifications and prepare the archive when all required evidence is available.

@@ -1,12 +1,35 @@
 # LootGlance
 
-LootGlance is a planned lightweight addon for World of Warcraft: Forever. Its proposed scope is to show confirmed Need, Greed and Pass decisions alongside the native Group Loot buttons, with a cursor tooltip listing the characters in each category.
+<p align="center">
+  <img src="docs/images/lootglance-cover.png" alt="LootGlance in WoW Forever. The Greed button shows three votes, and its native tooltip lists the three players with class icons and colors.">
+</p>
 
-The project is in specification and compatibility research. An installable addon is pending. See the [Forever feasibility report](docs/FOREVER_FEASIBILITY.md) for what the client source establishes and what needs evidence from the game.
+**See who rolled for group loot in World of Warcraft: Forever.** LootGlance puts the count on the game's existing roll buttons and the names inside their tooltips.
 
-- [Contributing and Codex Cloud setup](CONTRIBUTING.md)
-- [Architecture and decisions](docs/ARCHITECTURE.md)
-- [Test and release process](docs/TESTING.md)
-- [Initial OpenSpec proposal](openspec/changes/feat001-native-group-loot/proposal.md)
+## At a glance
 
-LootGlance source is licensed under the [MIT License](LICENSE).
+| Where | What you see |
+| --- | --- |
+| **Need and Greed buttons** | Live counts as your group makes its choices. |
+| **Native roll tooltip** | Hover to see the players who picked that option. Each name uses its class color and icon when available. |
+| **AddOns list** | Find LootGlance under **Lootable** by the native Greed coin icon. |
+
+The tooltip updates while you hover. Choose Need, Greed or Pass using the usual game controls.
+
+## Install
+
+1. Extract the `LootGlance` folder from `LootGlance-v1.0.0.zip` into Forever's `Interface/AddOns/` directory.
+2. Restart the game and enable **LootGlance** under **Lootable** in the AddOns list.
+3. Play normally. The counters appear when the game opens a supported Group Loot roll.
+
+LootGlance requires no other addons or setup. To build the ZIP from this repository, run `python3 scripts/package_addon.py` from the repository root. The archive is written to `dist/`.
+
+## Availability
+
+LootGlance targets **World of Warcraft: Forever**. Counters require readable live loot history and a match to the open roll. Ambiguous rolls can remain undecorated, including simultaneous drops of the same item. **Pass** appears only when the client explicitly identifies a manual pass. See the [Forever compatibility notes](docs/FOREVER_FEASIBILITY.md#compatibility-in-v1).
+
+## Project
+
+[Contributing](CONTRIBUTING.md) · [Architecture](docs/ARCHITECTURE.md) · [Testing](docs/TESTING.md) · [Changelog](CHANGELOG.md)
+
+[MIT License](LICENSE)

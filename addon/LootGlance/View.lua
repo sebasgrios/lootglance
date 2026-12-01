@@ -53,7 +53,7 @@ local function refreshTooltip()
   end
 
   -- Update a single multiline entry without clearing or duplicating native text.
-  local text = table.concat(names, "\n")
+  local text = " \n" .. table.concat(names, "\n")
   if rosterLine then
     rosterLine:SetText(text)
     rosterLine:Show()

@@ -78,12 +78,12 @@ assert(GameTooltip:NumLines() == 3)
 assert(GameTooltip:GetLeftLine(1).text == "Necesidad")
 assert(GameTooltip:GetLeftLine(2).text == "Native eligibility text")
 local roster = GameTooltip:GetLeftLine(3)
-assert(roster.text == "Player")
+assert(roster.text == " \nPlayer")
 info.rollInfos[1].playerName = "Player Updated"
 info.rollInfos[2] = { playerGUID = "second", playerName = "Second Player", state = 0 }
 script(nil, "LOOT_HISTORY_UPDATE_DROP", 7, 8)
 assert(GameTooltip:NumLines() == 3 and GameTooltip:GetLeftLine(3) == roster)
-assert(roster.text == "Player Updated\nSecond Player")
+assert(roster.text == " \nPlayer Updated\nSecond Player")
 
 GameTooltip:ClearLines()
 GameTooltip:AddLine("Necesidad rebuilt")

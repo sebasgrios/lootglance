@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  repository-validation:
+    if: >-
+      github.event_name != 'workflow_dispatch' ||
+      (github.repository == 'sebasgrios/lootglance' &&
+       github.ref == 'refs/heads/main' &&
+       github.actor == 'sebasgrios' &&
+       github.triggering_actor == 'sebasgrios')
+    runs-on: ubuntu-latest
+    env:
+      OPENSPEC_TELEMETRY: '0'
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: '3.12'
+      - run: npm ci --no-audit --no-fund
+      - name: Check OpenSpec traceability for runtime changes
+        if: github.event_name == 'pull_request'
+        run: python3 scripts/check-pr-scope.py "$GITHUB_EVENT_PATH"
+      - name: Install Lua when runtime checks are applicable
+        if: hashFiles('addon/LootGlance/LootGlance.toc') != ''
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua5.1
+      - run: npm run check
+      - name: Build a release candidate
+        if: github.event_name == 'workflow_dispatch'
+        run: python3 scripts/package_addon.py
+      - name: Upload the release candidate
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: LootGlance-release-candidate
+          path: dist/LootGlance-v*.zip
+          if-no-files-found: error

@@ -1,0 +1,16 @@
+name: Feature or compatibility request
+description: Propose a change for LootGlance in World of Warcraft Forever.
+title: '[Proposal] '
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and expected behavior
+      description: Explain the player need and propose observable acceptance criteria.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Forever evidence
+      description: Include version, build, interface ID, locale and relevant API or client evidence when available.

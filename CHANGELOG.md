@@ -10,3 +10,4 @@
 - Place the player list just below the roll button's native tooltip, with an above-tooltip fallback near the bottom of the screen.
 - Display the player roster within the native roll tooltip, under the original text.
 - Add a small gap above the roster in the native tooltip.
+- List LootGlance under Lootable in the AddOns list with the native Greed coin icon.

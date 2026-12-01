@@ -22,9 +22,16 @@ local function frame()
 end
 function eventFrame:SetScript(_, handler) script = handler end
 function eventFrame:RegisterEvent() end
+GameTooltipHeaderText, GameTooltipText = {}, {}
 function CreateFrame(kind)
   if kind == "GameTooltip" then
     LootGlanceRollTooltip = frame()
+    LootGlanceRollTooltip.TextLeft1 = { font = GameTooltipHeaderText }
+    function LootGlanceRollTooltip.TextLeft1:SetFontObject(font) self.font = font end
+    function LootGlanceRollTooltip:ClearLines()
+      self.lines = {}
+      self.TextLeft1.font = GameTooltipHeaderText
+    end
     return LootGlanceRollTooltip
   end
   return eventFrame
@@ -66,9 +73,13 @@ script(nil, "LOOT_HISTORY_UPDATE_DROP", 7, 8)
 assert(buttons.NeedButton.label.text == 1 and buttons.NeedButton.label.shown)
 assert(buttons.GreedButton.label.text == 0 and not buttons.PassButton.label.shown)
 assert(LootGlanceRollTooltip.lines[1] == "Player")
+assert(LootGlanceRollTooltip.TextLeft1.font == GameTooltipText)
 info.rollInfos[1].playerName = "Player Updated"
+info.rollInfos[2] = { playerGUID = "second", playerName = "Second Player", state = 0 }
 script(nil, "LOOT_HISTORY_UPDATE_DROP", 7, 8)
 assert(LootGlanceRollTooltip.lines[1] == "Player Updated")
+assert(LootGlanceRollTooltip.lines[2] == "Second Player")
+assert(LootGlanceRollTooltip.TextLeft1.font == GameTooltipText)
 script(nil, "START_LOOT_ROLL", 11, 5000, 101)
 assert(not buttons.NeedButton.label.shown and not LootGlanceRollTooltip.shown)
 info.rollID = 10

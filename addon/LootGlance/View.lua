@@ -22,6 +22,9 @@ local function refreshTooltip()
   -- Keep the native control's tooltip and its disabled reason visible.
   tooltip:SetAnchorType("ANCHOR_CURSOR_RIGHT", 8, -28)
   tooltip:ClearLines()
+  -- This tooltip contains a roster, so the first row uses the body font too.
+  local firstLine = tooltip.TextLeft1 or LootGlanceRollTooltipTextLeft1
+  if firstLine and GameTooltipText then firstLine:SetFontObject(GameTooltipText) end
   for _, player in ipairs(group) do
     local name = player.name and player.name:gsub("|", "||")
     if name and name ~= "" then

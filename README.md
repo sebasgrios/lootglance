@@ -35,3 +35,5 @@ LootGlance targets **World of Warcraft: Forever**. Counters require readable liv
 ## License
 
 LootGlance is available under the [PolyForm Noncommercial License 1.0.0](LICENSE). You may use, modify and redistribute it for noncommercial purposes, including modified versions. Keep the license terms and the required attribution to **Sebastián González Ríos (@sebasgrios)** when redistributing. Contributions are welcome through issues and pull requests.
+
+Earlier copies distributed under MIT retain their original terms.

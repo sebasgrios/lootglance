@@ -40,7 +40,7 @@ GitHub Actions runs the shared check on PRs and pushes to `main`. On PRs that to
 - Mocked adapter and UI: data arriving before or after a frame bind, unsupported APIs, unreadable metadata, minimal updates while hovering, frame reuse and correct ownership of tooltip cleanup.
 - Real Forever client: capture the [feasibility evidence](FOREVER_FEASIBILITY.md#client-evidence-for-stable-acceptance). Then test counters and tooltip with real group decisions, pending and timed-out players, positive and missing surname/class data, simultaneous identical items, cancel/hide/reload, two client locales and two UI scales. Verify native mouse tooltips and disabled reasons, click/confirmation, no duplicate labels, no protected-action block and no addon-attributed taint. Record build and interface ID, exact artifact or commit, locale, scale, participants' roles and scenario-level results.
 
-**Real-client status: not run.** Offline simulation, source inspection and screenshots alone cannot validate live event timing, protected actions or class metadata coverage.
+**Real-client status: partial.** The Product Owner confirmed the tooltip layout, spacing and AddOns-list presentation during alpha iteration. Screenshots show a Greed roster with class colors and icons in the Spanish client. The exact build, UI scale and full client matrix are unrecorded.
 
 ## Packaging and releases
 

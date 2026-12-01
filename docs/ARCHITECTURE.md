@@ -1,6 +1,6 @@
 # Architecture
 
-The alpha implements the event adapter, roll state and native presentation. Its [Forever compatibility assumptions](FOREVER_FEASIBILITY.md#installable-alpha) remain provisional.
+LootGlance implements the event adapter, roll state and native presentation. Its [Forever compatibility assumptions](FOREVER_FEASIBILITY.md#compatibility-in-v1) remain provisional.
 
 | Component | Responsibility |
 | --- | --- |

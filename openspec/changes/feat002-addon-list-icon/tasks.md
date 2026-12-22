@@ -7,5 +7,5 @@
 ## 2. Validation and documentation
 
 - [x] 2.1 Run the shared project checks and verify the extracted TOC resolves to the texture in the installation ZIP.
-- [ ] 2.2 Verify the icon in Forever, recording the build, interface ID, locale and UI scale. The Product Owner's screenshot shows the die icon in a Spanish client; the build, locale variant and scale are still unrecorded.
+- [ ] 2.2 Verify the icon in Forever, recording the build, interface ID, locale and UI scale. The Product Owner's screenshot shows that the original gold frame was too faint in the list. The four sides of the revised frame are visible in offline previews at 16 × 16 and 20 × 20 pixels. The revised frame still needs an in-game check.
 - [x] 2.3 Update the affected icon and packaging documentation and record the offline verification results.

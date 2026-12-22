@@ -1,4 +1,4 @@
-"""Build a reproducible ZIP from the Lua files declared in the addon TOC."""
+"""Build a reproducible ZIP from the files declared in the addon TOC."""
 
 import argparse
 import re
@@ -17,22 +17,24 @@ SEMVER = re.compile(
 )
 
 
-def read_header(lines, header):
+def read_header(lines, header, *, required=True):
     prefix = f"## {header}:"
     values = [line[len(prefix):].strip() for line in lines if line.startswith(prefix)]
+    if not values and not required:
+        return None
     if len(values) != 1:
         raise ValueError(f"{MANIFEST} must declare exactly one {header} header")
     return values[0]
 
 
-def runtime_file(addon_dir, entry):
+def toc_file(addon_dir, entry, suffix, description):
     normalized = entry.replace("\\", "/")
     parts = normalized.split("/")
     if any(not re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9_.-]*", part) for part in parts):
         raise ValueError(f"Unsafe TOC entry: {entry}")
     relative = PurePosixPath(normalized)
-    if relative.suffix != ".lua":
-        raise ValueError(f"Expected a Lua source in the TOC: {entry}")
+    if relative.suffix != suffix:
+        raise ValueError(f"Expected {description} in the TOC: {entry}")
 
     source = addon_dir
     for part in relative.parts:
@@ -42,6 +44,19 @@ def runtime_file(addon_dir, entry):
     if not source.is_file():
         raise ValueError(f"Missing TOC source: {entry}")
     return relative.as_posix(), source
+
+
+def icon_file(addon_dir, texture):
+    normalized = texture.replace("\\", "/")
+    if not normalized.casefold().startswith("interface/addons/"):
+        return None
+    prefix = f"Interface/AddOns/{ADDON}/"
+    if not normalized.startswith(prefix):
+        raise ValueError(f"Expected an icon under {prefix}: {texture}")
+    entry = normalized[len(prefix):]
+    if entry and not PurePosixPath(entry).suffix:
+        entry += ".tga"
+    return toc_file(addon_dir, entry, ".tga", "a TGA icon")
 
 
 def package_addon(repo, output_dir):
@@ -65,13 +80,19 @@ def package_addon(repo, output_dir):
         entry = line.strip()
         if not entry or entry.startswith("#"):
             continue
-        name, source = runtime_file(addon_dir, entry)
+        name, source = toc_file(addon_dir, entry, ".lua", "a Lua source")
         if name.casefold() in seen:
             raise ValueError(f"Duplicate TOC entry: {entry}")
         seen.add(name.casefold())
         files[name] = source
     if not seen:
         raise ValueError("The TOC lists no runtime Lua sources")
+    texture = read_header(lines, "IconTexture", required=False)
+    if texture:
+        icon = icon_file(addon_dir, texture)
+        if icon:
+            name, source = icon
+            files[name] = source
 
     # Read all inputs before creating the destination.
     contents = [(name, source.read_bytes()) for name, source in sorted(files.items())]

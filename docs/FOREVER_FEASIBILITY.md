@@ -33,6 +33,8 @@ Version 1.0.0 follows the owner-reviewed alpha builds. It targets project `WOW_P
 
 ## Client evidence for stable acceptance
 
+The [v1.1.0 source review](../openspec/changes/feat003-v1-1-native-rolls-and-glance/design.md) found the same inspected roll lifecycle and history declarations in Forever 71139 and 71542. The candidate uses the existing event and identity paths. Its first-display change relies on a supported active native frame while history is pending, and its refactor avoids writing unchanged labels and roster text. The 71542 addon-context timing, accessible fields and exact client results remain to be verified.
+
 Use an actual Forever session with a group and record version, build, interface ID, locale and UI scale. Use event tracing and frame inspection with voluntary test participants. Record anonymized roll keys and event timestamps relative to choices, and omit character identifiers from public evidence.
 
 1. With the history window closed, start a roll and capture the documented roll and history events and the readable fields in an addon context. Compare Need, Greed, explicit Pass, pending and timeout before any winner is announced.

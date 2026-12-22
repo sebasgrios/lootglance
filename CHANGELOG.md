@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Show Need and Greed counts as soon as a supported new roll opens.
+- Reuse count labels and tooltip text when repeated history updates leave them unchanged.
+- Give LootGlance a purple die icon and place it under **Glance** alongside AuraGlance builds configured for the same category.
+
 ## 1.0.0
 
 - Adopt the PolyForm Noncommercial License 1.0.0 with required author attribution.

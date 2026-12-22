@@ -7,7 +7,10 @@ local function frame()
   function object:HookScript(name, callback) self.handlers[name] = callback end
   function object:Show() self.shown = true end
   function object:Hide() self.shown = false end
-  function object:SetText(text) self.text = text end
+  function object:SetText(text)
+    self.text = text
+    self.textWrites = (self.textWrites or 0) + 1
+  end
   function object:IsOwned(owner) return self.owner == owner end
   function object:SetPoint() end
   function object:ClearLines()
@@ -38,6 +41,7 @@ function hooksecurefunc(name, callback) hooks[name] = callback end
 WOW_PROJECT_ID, WOW_PROJECT_CAMELOT = 18, 18
 Enum = { EncounterLootDropRollState = { NeedMainSpec = 0, Greed = 3, Pass = 5 } }
 local item = "|Hitem:42:0|h[Item]|h"
+local nextItem, remaining = item, 5000
 local info = {
   itemHyperlink = item, startTime = 12.1,
   rollInfos = { { playerGUID = "remote", playerName = "Player", state = 0 } },
@@ -47,8 +51,8 @@ C_LootHistory = {
   GetSortedInfoForDrop = function() return info end,
 }
 C_Timer = { After = function(_, callback) table.insert(timers, callback) end }
-function GetLootRollItemLink() return item end
-function GetLootRollTimeLeft() return 5000 end
+function GetLootRollItemLink() return nextItem end
+function GetLootRollTimeLeft() return remaining end
 function GroupLootFrame_OpenNewFrame() end
 GroupLootFrame1 = frame()
 GroupLootFrame1.rollID = 10
@@ -69,7 +73,9 @@ GameTooltip.owner = buttons.NeedButton
 GameTooltip:ClearLines()
 GameTooltip:AddLine("Necesidad")
 GameTooltip:AddLine("Native eligibility text")
-assert(not buttons.NeedButton.label.shown)
+assert(buttons.NeedButton.label.shown and buttons.NeedButton.label.text == 0)
+assert(buttons.GreedButton.label.shown and buttons.GreedButton.label.text == 0)
+assert(not buttons.PassButton.label.shown)
 buttons.NeedButton.handlers.OnEnter()
 script(nil, "LOOT_HISTORY_UPDATE_DROP", 7, 8)
 assert(buttons.NeedButton.label.text == 1 and buttons.NeedButton.label.shown)
@@ -84,6 +90,14 @@ info.rollInfos[2] = { playerGUID = "second", playerName = "Second Player", state
 script(nil, "LOOT_HISTORY_UPDATE_DROP", 7, 8)
 assert(GameTooltip:NumLines() == 3 and GameTooltip:GetLeftLine(3) == roster)
 assert(roster.text == " \nPlayer Updated\nSecond Player")
+
+local needWrites = buttons.NeedButton.label.textWrites
+local greedWrites = buttons.GreedButton.label.textWrites
+local rosterWrites = roster.textWrites
+script(nil, "LOOT_HISTORY_UPDATE_DROP", 7, 8)
+assert(buttons.NeedButton.label.textWrites == needWrites)
+assert(buttons.GreedButton.label.textWrites == greedWrites)
+assert(roster.textWrites == rosterWrites)
 
 GameTooltip:ClearLines()
 GameTooltip:AddLine("Necesidad rebuilt")
@@ -105,4 +119,61 @@ GameTooltip:ClearLines()
 GameTooltip:AddLine("Codicia")
 buttons.NeedButton.handlers.OnLeave()
 assert(GameTooltip:NumLines() == 1 and GameTooltip:GetLeftLine(1).text == "Codicia")
-print("PASS: live labels, native tooltip title and roster refresh, duplicate suppression and cleanup")
+
+-- A verified history snapshot can arrive before the native frame opens.
+nextItem = "|Hitem:43:0|h[Other item]|h"
+GroupLootFrame1:Hide()
+script(nil, "START_LOOT_ROLL", 20, 5000, 102)
+info.itemHyperlink, info.rollID = nextItem, 20
+script(nil, "LOOT_HISTORY_UPDATE_DROP", 9, 10)
+GroupLootFrame1.rollID = 20
+GroupLootFrame1:Show()
+hooks.GroupLootFrame_OpenNewFrame(20)
+assert(buttons.NeedButton.label.shown and buttons.NeedButton.label.text == 2)
+
+-- A reused frame must clear old totals even before its new start event arrives.
+nextItem = "|Hitem:44:0|h[Another item]|h"
+GroupLootFrame1.rollID, GroupLootFrame1.encounterID, GroupLootFrame1.lootListKey = 21, 9, 11
+hooks.GroupLootFrame_OpenNewFrame(21)
+assert(not buttons.NeedButton.label.shown)
+script(nil, "START_LOOT_ROLL", 21, 5000, 103)
+assert(buttons.NeedButton.label.shown and buttons.NeedButton.label.text == 0)
+
+-- A known failed read is distinct from a pending first snapshot.
+info = nil
+script(nil, "LOOT_HISTORY_UPDATE_DROP", 9, 11)
+hooks.GroupLootFrame_OpenNewFrame(21)
+assert(not buttons.NeedButton.label.shown and not buttons.GreedButton.label.shown)
+
+-- A roll with an unavailable native timer cannot display pending zeros.
+nextItem, remaining = "|Hitem:45:0|h[Last item]|h", nil
+GroupLootFrame1.rollID = 22
+GroupLootFrame1.encounterID, GroupLootFrame1.lootListKey = nil, nil
+script(nil, "START_LOOT_ROLL", 22, 5000, 104)
+assert(not buttons.NeedButton.label.shown and not buttons.GreedButton.label.shown)
+
+-- Identical items can update independently when the frames expose distinct keys.
+script(nil, "CANCEL_ALL_LOOT_ROLLS")
+nextItem, remaining = "|Hitem:46:0|h[Identical item]|h", 5000
+GroupLootFrame1.rollID, GroupLootFrame1.encounterID, GroupLootFrame1.lootListKey = 30, 12, 13
+GroupLootFrame2 = frame()
+GroupLootFrame2.rollID, GroupLootFrame2.encounterID, GroupLootFrame2.lootListKey = 31, 12, 14
+local otherButtons = { NeedButton = frame(), GreedButton = frame(), PassButton = frame() }
+GroupLootFrame2.LootButtonContainer = otherButtons
+script(nil, "START_LOOT_ROLL", 30, 5000, 105)
+script(nil, "START_LOOT_ROLL", 31, 5000, 106)
+info = {
+  itemHyperlink = nextItem,
+  rollInfos = { { playerGUID = "remote", playerName = "Player", state = 0 } },
+}
+script(nil, "LOOT_HISTORY_UPDATE_DROP", 12, 13)
+assert(buttons.NeedButton.label.shown and buttons.NeedButton.label.text == 1)
+assert(not otherButtons.NeedButton.label.shown)
+needWrites = buttons.NeedButton.label.textWrites
+info.rollInfos[1].state = 3
+script(nil, "LOOT_HISTORY_UPDATE_DROP", 12, 14)
+assert(otherButtons.GreedButton.label.shown and otherButtons.GreedButton.label.text == 1)
+assert(buttons.NeedButton.label.shown and buttons.NeedButton.label.textWrites == needWrites)
+script(nil, "CANCEL_LOOT_ROLL", 30)
+assert(not buttons.NeedButton.label.shown and otherButtons.GreedButton.label.shown)
+print("PASS: first display, delayed frame binding, unreadable data, native tooltip, unchanged updates and cleanup")

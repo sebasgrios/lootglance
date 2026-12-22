@@ -10,23 +10,23 @@
 
 | Where | What you see |
 | --- | --- |
-| **Need and Greed buttons** | Live counts as your group makes its choices. |
+| **Need and Greed buttons** | Confirmed-choice counts from the first display of a supported new roll. |
 | **Native roll tooltip** | Hover to see the players who picked that option. Each name uses its class color and icon when available. |
-| **AddOns list** | Find LootGlance under **Lootable** by the native Greed coin icon. |
+| **AddOns list** | Find LootGlance under **Glance** by the purple die icon. |
 
 The tooltip updates while you hover. Choose Need, Greed or Pass using the usual game controls.
 
 ## Install
 
-1. Extract the `LootGlance` folder from `LootGlance-v1.0.0.zip` into Forever's `Interface/AddOns/` directory.
-2. Restart the game and enable **LootGlance** under **Lootable** in the AddOns list.
+1. Extract the `LootGlance` folder from the addon ZIP into Forever's `Interface/AddOns/` directory.
+2. Restart the game and enable **LootGlance** under **Glance** in the AddOns list.
 3. Play normally. The counters appear when the game opens a supported Group Loot roll.
 
 LootGlance requires no other addons or setup. To build the ZIP from this repository, run `python3 scripts/package_addon.py` from the repository root. The archive is written to `dist/`.
 
 ## Availability
 
-LootGlance targets **World of Warcraft: Forever**. Counters require readable live loot history and a match to the open roll. Ambiguous rolls can remain undecorated, including simultaneous drops of the same item. **Pass** appears only when the client explicitly identifies a manual pass. See the [Forever compatibility notes](docs/FOREVER_FEASIBILITY.md#compatibility-in-v1).
+LootGlance targets **World of Warcraft: Forever**. A supported new roll shows zero confirmed choices while the first history snapshot is pending. Votes require readable loot history and a match to the open roll. Ambiguous rolls can remain undecorated, including simultaneous drops of the same item. **Pass** appears only when the client explicitly identifies a manual pass. See the [Forever compatibility notes](docs/FOREVER_FEASIBILITY.md#compatibility-in-v1).
 
 ## Project
 

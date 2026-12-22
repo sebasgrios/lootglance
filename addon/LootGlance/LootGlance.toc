@@ -1,9 +1,9 @@
 ## Interface: 16001
 ## Title: LootGlance
 ## Notes: Group Loot decision counters for World of Warcraft: Forever
-## Version: 1.0.0
-## Category: Lootable
-## IconAtlas: lootroll-toast-icon-greed-up
+## Version: 1.1.0
+## Category: Glance
+## IconTexture: Interface\AddOns\LootGlance\Icon
 
 Rolls.lua
 View.lua

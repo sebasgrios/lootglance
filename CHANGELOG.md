@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Show Need and Greed counts as soon as a supported new roll opens.
+- Show Need, Greed and Pass counts as soon as a supported new roll opens.
 - Reuse count labels and tooltip text when repeated history updates leave them unchanged.
 - Give LootGlance a purple die icon and place it under **Glance** alongside AuraGlance builds configured for the same category.
 - Localize the AddOns list description for Spanish clients, with English as the default.

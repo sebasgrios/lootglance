@@ -10,7 +10,7 @@
 
 | Where | What you see |
 | --- | --- |
-| **Need and Greed buttons** | Confirmed-choice counts from the first display of a supported new roll. |
+| **Need, Greed and Pass buttons** | Confirmed-choice counts from the first display of a supported new roll. |
 | **Native roll tooltip** | Hover to see the players who picked that option. Each name uses its class color and icon when available. |
 | **AddOns list** | Find LootGlance under **Glance** by the purple die icon. |
 
@@ -26,7 +26,7 @@ LootGlance requires no other addons or setup. To build the ZIP from this reposit
 
 ## Availability
 
-LootGlance targets **World of Warcraft: Forever**. A supported new roll shows zero confirmed choices while the first history snapshot is pending. Votes require readable loot history and a match to the open roll. Ambiguous rolls can remain undecorated, including simultaneous drops of the same item. **Pass** appears only when the client explicitly identifies a manual pass. See the [Forever compatibility notes](docs/FOREVER_FEASIBILITY.md#compatibility-in-v1).
+LootGlance targets **World of Warcraft: Forever**. A supported new roll shows zero confirmed choices while the first history snapshot is pending. Votes require readable loot history and a match to the open roll. Ambiguous rolls can remain undecorated, including simultaneous drops of the same item. **Pass** counts choices the client explicitly identifies as manual and can stay at zero when that information is unavailable. See the [Forever compatibility notes](docs/FOREVER_FEASIBILITY.md#compatibility-in-v1).
 
 ## Project
 

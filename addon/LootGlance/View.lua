@@ -115,7 +115,6 @@ function View.show(view, groups)
   view.groups = groups
   for category, label in pairs(view.labels) do
     local count = groups and #groups[category]
-    if category == "pass" and count == 0 then count = nil end
     if count ~= view.counts[category] then
       view.counts[category] = count
       if count then

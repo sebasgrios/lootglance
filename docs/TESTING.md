@@ -42,7 +42,7 @@ GitHub Actions runs the shared check on PRs and pushes to `main`. On PRs that to
 
 **Real-client status: partial.** The Product Owner confirmed the tooltip layout, spacing and AddOns-list presentation during alpha iteration. Screenshots show a Greed roster with class colors and icons in the Spanish client. The exact build, UI scale and full client matrix are unrecorded.
 
-The v1.1.0 candidate adds simulated coverage for first display before a vote, a snapshot arriving before frame bind, an unreadable snapshot, a missing native timer, and isolated updates for identical drops with distinct native keys. On the same duplicate history event with the Need tooltip hovered, the v1.0.0 runtime wrote two count labels and one roster line. The v1.1.0 candidate wrote zero of either. The real-client roll checks remain pending.
+The v1.1.0 candidate adds simulated coverage for initial zero counts on Need, Greed and Pass, a snapshot arriving before frame bind, an unreadable snapshot, a missing native timer, and isolated updates for identical drops with distinct native keys. The Pass fixture verifies one manual pass, ignores automatic, unknown and pending entries, and clears the roster and label when appropriate. On the same duplicate history event with the Need tooltip hovered, the v1.0.0 runtime wrote two count labels and one roster line. The v1.1.0 candidate wrote zero of either. In Forever, check Pass before anyone chooses, after a player manually passes, and when a player lets a roll time out. Record whether the client exposes the manual-Pass marker.
 
 ## Packaging and releases
 

@@ -39,7 +39,7 @@ end
 function hooksecurefunc(name, callback) hooks[name] = callback end
 
 WOW_PROJECT_ID, WOW_PROJECT_CAMELOT = 18, 18
-Enum = { EncounterLootDropRollState = { NeedMainSpec = 0, Greed = 3, Pass = 5 } }
+Enum = { EncounterLootDropRollState = { NeedMainSpec = 0, Greed = 3, NoRoll = 4, Pass = 5 } }
 local item = "|Hitem:42:0|h[Item]|h"
 local nextItem, remaining = item, 5000
 local info = {
@@ -75,11 +75,11 @@ GameTooltip:AddLine("Necesidad")
 GameTooltip:AddLine("Native eligibility text")
 assert(buttons.NeedButton.label.shown and buttons.NeedButton.label.text == 0)
 assert(buttons.GreedButton.label.shown and buttons.GreedButton.label.text == 0)
-assert(not buttons.PassButton.label.shown)
+assert(buttons.PassButton.label.shown and buttons.PassButton.label.text == 0)
 buttons.NeedButton.handlers.OnEnter()
 script(nil, "LOOT_HISTORY_UPDATE_DROP", 7, 8)
 assert(buttons.NeedButton.label.text == 1 and buttons.NeedButton.label.shown)
-assert(buttons.GreedButton.label.text == 0 and not buttons.PassButton.label.shown)
+assert(buttons.GreedButton.label.text == 0 and buttons.PassButton.label.text == 0)
 assert(GameTooltip:NumLines() == 3)
 assert(GameTooltip:GetLeftLine(1).text == "Necesidad")
 assert(GameTooltip:GetLeftLine(2).text == "Native eligibility text")
@@ -93,10 +93,12 @@ assert(roster.text == " \nPlayer Updated\nSecond Player")
 
 local needWrites = buttons.NeedButton.label.textWrites
 local greedWrites = buttons.GreedButton.label.textWrites
+local passWrites = buttons.PassButton.label.textWrites
 local rosterWrites = roster.textWrites
 script(nil, "LOOT_HISTORY_UPDATE_DROP", 7, 8)
 assert(buttons.NeedButton.label.textWrites == needWrites)
 assert(buttons.GreedButton.label.textWrites == greedWrites)
+assert(buttons.PassButton.label.textWrites == passWrites)
 assert(roster.textWrites == rosterWrites)
 
 GameTooltip:ClearLines()
@@ -176,4 +178,30 @@ assert(otherButtons.GreedButton.label.shown and otherButtons.GreedButton.label.t
 assert(buttons.NeedButton.label.shown and buttons.NeedButton.label.textWrites == needWrites)
 script(nil, "CANCEL_LOOT_ROLL", 30)
 assert(not buttons.NeedButton.label.shown and otherButtons.GreedButton.label.shown)
-print("PASS: first display, delayed frame binding, unreadable data, native tooltip, unchanged updates and cleanup")
+
+-- Only explicitly manual passes contribute to the visible Pass count and roster.
+GameTooltip.owner = otherButtons.PassButton
+GameTooltip:ClearLines()
+GameTooltip:AddLine("Pasar")
+otherButtons.PassButton.handlers.OnEnter()
+assert(otherButtons.PassButton.label.shown and otherButtons.PassButton.label.text == 0)
+assert(GameTooltip:NumLines() == 1)
+local states = Enum.EncounterLootDropRollState
+info.rollInfos = {
+  { playerGUID = "manual", playerName = "Manual", state = states.Pass, isAutoPass = false },
+  { playerGUID = "timeout", playerName = "Timeout", state = states.Pass, isAutoPass = true },
+  { playerGUID = "unknown", playerName = "Unknown", state = states.Pass },
+  { playerGUID = "pending", playerName = "Pending", state = states.NoRoll },
+}
+script(nil, "LOOT_HISTORY_UPDATE_DROP", 12, 14)
+assert(otherButtons.PassButton.label.text == 1)
+assert(GameTooltip:GetLeftLine(1).text == "Pasar" and GameTooltip:NumLines() == 2)
+local passRoster = GameTooltip:GetLeftLine(2)
+assert(passRoster.text == " \nManual")
+info.rollInfos[1].state = states.NoRoll
+script(nil, "LOOT_HISTORY_UPDATE_DROP", 12, 14)
+assert(otherButtons.PassButton.label.shown and otherButtons.PassButton.label.text == 0)
+assert(not passRoster.shown)
+script(nil, "CANCEL_LOOT_ROLL", 31)
+assert(not otherButtons.PassButton.label.shown)
+print("PASS: first display, confirmed passes, delayed frame binding, native tooltip, unchanged updates and cleanup")

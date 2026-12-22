@@ -5,7 +5,7 @@ LootGlance currently waits for a usable loot-history snapshot before rendering i
 ## What Changes
 
 - Review the updated Forever APIs and simplify the roll adapter where verified native events, identifiers, or data make existing work redundant. Keep the addon lightweight, event driven, and free of runtime dependencies.
-- Show Need and Greed counters on the first display of a supported new roll. Begin at zero confirmed choices while the first snapshot is pending, or show the verified totals immediately if available.
+- Show Need, Greed and Pass counters on the first display of a supported new roll. Begin at zero confirmed choices while the first snapshot is pending, or show the verified totals immediately if available.
 - Change the AddOns list category from Lootable to Glance. Coordinate the same category in AuraGlance so the client shows both entries together.
 
 ## Capabilities

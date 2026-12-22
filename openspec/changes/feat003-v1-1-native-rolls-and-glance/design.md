@@ -7,7 +7,7 @@ The [December 18, 2026 Forever source export](https://github.com/Gethe/wow-ui-so
 
 ## First display
 
-Initialize the counts when a newly opened, supported native frame is bound to its readable active roll ID. Pending-first-snapshot state shows zero confirmed Need and Greed choices. If a valid snapshot is already available, render it on first display. Keep pending-first-snapshot state distinct from a failed read, an unsupported source, or a stale snapshot. Each confirmed choice still requires a verified association with that roll. Pass remains gated by explicit manual-Pass evidence. Preserve native feedback on disabled buttons and clear state and labels when the frame closes or is reused.
+Initialize the counts when a newly opened, supported native frame is bound to its readable active roll ID. Pending-first-snapshot state shows zero confirmed Need, Greed and Pass choices. If a valid snapshot is already available, render it on first display. Keep pending-first-snapshot state distinct from a failed read, an unsupported source, or a stale snapshot. Each confirmed choice still requires a verified association with that roll. The Pass counter and roster include only explicit manual passes. Preserve native feedback on disabled buttons and clear state and labels when the frame closes or is reused.
 
 ## Runtime work
 

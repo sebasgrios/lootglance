@@ -8,6 +8,7 @@ if not states or not C_LootHistory.GetSortedInfoForDrop then return end
 local active, recentlyClosed = {}, {}
 local openerHooks = {}
 local expand = C_LootHistory.GetSortedInfoForDrop
+local pendingGroups = { need = {}, greed = {}, pass = {} }
 
 local function readNumber(value)
   if Rolls.readable(value, "number") then return value end
@@ -24,6 +25,10 @@ local function render(id)
   for frame, view in pairs(View.frames) do
     if view.id == id then
       local groups = roll and frame:IsShown() and readNumber(frame.rollID) == id and roll.groups
+      if groups == pendingGroups then
+        local remaining = readNumber(readCall(GetLootRollTimeLeft, id))
+        if not remaining or remaining <= 0 then groups = nil end
+      end
       View.show(view, groups or nil)
     end
   end
@@ -32,16 +37,19 @@ end
 local function bindFrames()
   for index = 1, 4 do
     local frame = _G["GroupLootFrame" .. index]
-    if frame and frame:IsShown() then
-      local id = readNumber(frame.rollID)
-      local roll = active[id]
-      if roll then
-        local view = View.attach(frame)
-        if view then
-          view.id = id
-          roll.nativeEncounter = readNumber(frame.encounterID)
-          roll.nativeDrop = readNumber(frame.lootListKey)
-        end
+    local id = frame and frame:IsShown() and readNumber(frame.rollID)
+    local view = frame and View.frames[frame]
+    if view and view.id and view.id ~= id then
+      view.id = nil
+      View.show(view, nil)
+    end
+    local roll = id and active[id]
+    if roll then
+      view = view or View.attach(frame)
+      if view then
+        view.id = id
+        roll.nativeEncounter = readNumber(frame.encounterID)
+        roll.nativeDrop = readNumber(frame.lootListKey)
       end
     end
   end
@@ -80,6 +88,7 @@ local function start(id, duration, handle)
       end
     end
   end
+  if not roll.ambiguous then roll.groups = pendingGroups end
   -- Cancel/completion events can be absent after a frame closes or is reused.
   if C_Timer and duration and duration > 0 then
     C_Timer.After(duration / 1000, function()
@@ -107,10 +116,12 @@ local function displayNames()
 end
 
 local function update(encounter, drop)
+  if not next(active) then return end
   local info = readCall(expand, encounter, drop)
   if not Rolls.readable(info, "table") then
     for id, roll in pairs(active) do
-      if roll.encounter == encounter and roll.drop == drop then
+      if (roll.encounter == encounter and roll.drop == drop)
+          or (roll.nativeEncounter == encounter and roll.nativeDrop == drop) then
         roll.groups = nil
         render(id)
       end
@@ -141,9 +152,9 @@ local function hookOpeners()
     if not openerHooks[name] and type(_G[name]) == "function" then
       openerHooks[name] = pcall(hooksecurefunc, name, function(id)
         id = readNumber(id)
-        if id and active[id] then
+        if id then
           bindFrames()
-          render(id)
+          if active[id] then render(id) end
         end
       end)
     end

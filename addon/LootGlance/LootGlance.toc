@@ -1,9 +1,11 @@
 ## Interface: 16001
 ## Title: LootGlance
 ## Notes: Group Loot decision counters for World of Warcraft: Forever
-## Version: 1.0.0
-## Category: Lootable
-## IconAtlas: lootroll-toast-icon-greed-up
+## Notes-esES: Contadores de elecciones en las tiradas de botín de grupo de World of Warcraft: Forever
+## Notes-esMX: Contadores de elecciones en las tiradas de botín de grupo de World of Warcraft: Forever
+## Version: 1.1.0
+## Category: Glance
+## IconTexture: Interface\AddOns\LootGlance\Icon
 
 Rolls.lua
 View.lua

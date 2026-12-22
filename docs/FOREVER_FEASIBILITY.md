@@ -28,10 +28,12 @@ Version 1.0.0 follows the owner-reviewed alpha builds. It targets project `WOW_P
 
 - Prefer explicit native encounter/drop keys or a history-provided native roll ID when the client exposes them. The generated API does not promise that either will be present.
 - Without native keys, an exact item hyperlink payload plus proximity of the history start time to the native start event on the history clock is a provisional single-candidate match. The window is 1.5 seconds. LootGlance drops the provisional display on collision, suppresses overlapping same-item rolls without native keys, and guards against a just-closed same item. This fallback is a heuristic. Neither the common clock assumptions nor its accuracy are verified in the client. A reliable native mapping for ambiguous drops remains open.
-- Record Need and Greed only from readable structured snapshots while the native timer is still active. LootGlance accepts Pass only when the row explicitly exposes `isAutoPass = false`. That field is absent from the pinned documented contract. Pass therefore stays hidden on clients that do not provide it. Missing or unreadable data cannot be interpreted as a choice.
+- Record Need and Greed only from readable structured snapshots while the native timer is still active. LootGlance counts a Pass when the row explicitly exposes `isAutoPass = false`. That field is absent from the pinned documented contract. The v1.1.0 Pass label shows the total of confirmed manual passes, which can stay at zero if the client supplies no manual-Pass marker.
 - If the required events, IDs, timer or UI fields are missing, the native buttons remain usable and some or all counters can stay hidden. Automated tests use simulated client APIs. The owner confirmed the visible tooltip and AddOns-list presentation during alpha iteration. The full compatibility matrix remains unverified.
 
 ## Client evidence for stable acceptance
+
+The [v1.1.0 source review](../openspec/changes/feat003-v1-1-native-rolls-and-glance/design.md) found the same inspected roll lifecycle and history declarations in Forever 71139 and 71542. The candidate uses the existing event and identity paths. Its first-display change relies on a supported active native frame while history is pending, and its refactor avoids writing unchanged labels and roster text. The 71542 addon-context timing, accessible fields and exact client results remain to be verified.
 
 Use an actual Forever session with a group and record version, build, interface ID, locale and UI scale. Use event tracing and frame inspection with voluntary test participants. Record anonymized roll keys and event timestamps relative to choices, and omit character identifiers from public evidence.
 

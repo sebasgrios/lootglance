@@ -18,10 +18,25 @@ local function closeTooltip()
   hovered, rosterLine = nil, nil
 end
 
-local function refreshTooltip()
-  if not hovered then return end
+local function ownedTooltip()
   local native = GameTooltip
-  if not native or not native:IsShown() or not native:IsOwned(hovered.button) then
+  if hovered and native and native:IsShown() and native:IsOwned(hovered.button) then
+    return native
+  end
+end
+
+local function sameRoster(previous, current)
+  if previous == current then return true end
+  if not previous or not current or #previous ~= #current then return false end
+  for index, player in ipairs(current) do
+    if player.name ~= previous[index].name or player.class ~= previous[index].class then return false end
+  end
+  return true
+end
+
+local function refreshTooltip()
+  local native = ownedTooltip()
+  if not native then
     rosterLine = nil
     return
   end
@@ -67,7 +82,7 @@ end
 function View.attach(frame)
   if View.frames[frame] then return View.frames[frame] end
   local container = frame.LootButtonContainer or frame
-  local view = { buttons = {}, labels = {} }
+  local view = { buttons = {}, labels = {}, counts = {} }
   for category, name in pairs(choices) do
     local button = container[name .. "Button"] or _G[(frame:GetName() or "") .. name .. "Button"]
     if not button or not button.HookScript then return nil end
@@ -96,17 +111,25 @@ function View.attach(frame)
 end
 
 function View.show(view, groups)
+  local previous = view.groups
   view.groups = groups
   for category, label in pairs(view.labels) do
     local count = groups and #groups[category]
-    if count and (category ~= "pass" or count > 0) then
-      label:SetText(count)
-      label:Show()
-    else
-      label:Hide()
+    if count ~= view.counts[category] then
+      view.counts[category] = count
+      if count then
+        label:SetText(count)
+        label:Show()
+      else
+        label:Hide()
+      end
     end
   end
   if hovered and hovered.view == view then
-    refreshTooltip()
+    local category = hovered.category
+    if not ownedTooltip() or not rosterLine
+        or not sameRoster(previous and previous[category], groups and groups[category]) then
+      refreshTooltip()
+    end
   end
 end

@@ -49,6 +49,38 @@ class PackageAddonTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "No installable addon"):
             package_addon(self.repo, self.output)
 
+    def test_packages_only_the_icon_declared_in_metadata(self):
+        icon = self.addon / "Core" / "Icon.tga"
+        icon.write_bytes(b"fixture texture")
+        (self.addon / "Unused.tga").touch()
+        self.write_manifest(entries=r"## IconTexture: Interface\AddOns\LootGlance\Core\Icon"
+                            "\nCore\\Init.lua")
+        with ZipFile(package_addon(self.repo, self.output)) as archive:
+            self.assertEqual(archive.read("LootGlance/Core/Icon.tga"), icon.read_bytes())
+            self.assertNotIn("LootGlance/Unused.tga", archive.namelist())
+
+    def test_native_icon_needs_no_packaged_texture(self):
+        self.write_manifest(entries=r"## IconTexture: Interface\Icons\INV_Misc_Dice_02"
+                            "\nCore\\Init.lua")
+        with ZipFile(package_addon(self.repo, self.output)) as archive:
+            self.assertEqual(
+                set(archive.namelist()),
+                {"LootGlance/LootGlance.toc", "LootGlance/Core/Init.lua", "LootGlance/LICENSE"},
+            )
+
+    def test_rejects_missing_or_unsafe_addon_icon(self):
+        for entry, message in (
+            ("Missing.tga", "Missing TOC source"),
+            ("Core/../Icon.tga", "Unsafe TOC entry"),
+            ("Core/Icon.png", "Expected a TGA icon"),
+        ):
+            with self.subTest(entry=entry):
+                self.write_manifest(entries=f"## IconTexture: Interface/AddOns/LootGlance/{entry}\n"
+                                    "Core\\Init.lua")
+                with self.assertRaisesRegex(ValueError, message):
+                    package_addon(self.repo, self.output)
+                self.assertFalse(self.output.exists())
+
     def test_rejects_missing_source(self):
         self.lua.unlink()
         with self.assertRaisesRegex(ValueError, "Missing TOC source"):
